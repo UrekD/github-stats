@@ -85,6 +85,30 @@ svg {
 #gh-dark-mode-only:target .grid-line {
   stroke: #21262d;
 }
+
+.cell-0 {
+  fill: rgb(235, 238, 240);
+}
+
+#gh-dark-mode-only:target .cell-0 {
+  fill: #161b22;
+}
+
+.cell-1 {
+  fill: #9be9a8;
+}
+
+.cell-2 {
+  fill: #40c463;
+}
+
+.cell-3 {
+  fill: #30a14e;
+}
+
+.cell-4 {
+  fill: #216e39;
+}
 </style>
 <rect id="background" x="5" y="5" />
 <text class="title" x="20" y="30">Top repositories</text>

@@ -82,8 +82,8 @@ jobs:
     # Commit all changed files to the repository
     - name: Commit to the repo
       run: |
-        git config --global user.name "github-stats[bot]"
-        git config --global user.email "github-stats[bot]@users.noreply.github.com"
+        git config --global user.name "UrekD"
+        git config --global user.email "git@urek.eu"
         git add .
         # Force the build to succeed, even if no files were changed
         git commit -m 'Update generated files' || true

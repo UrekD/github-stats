@@ -10,20 +10,26 @@ on:
 permissions:
   contents: write
 
+# Avoid overlapping runs (e.g. a scheduled run racing a push) fighting over the
+# committed generated/ files
+concurrency:
+  group: generate-stats-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
     # Check out repository under $GITHUB_WORKSPACE, so the job can access it
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v6
 
-    # Run using Python 3.8 for consistency and aiohttp
-    - name: Set up Python 3.8
-      uses: actions/setup-python@v4
+    # Run on a supported Python (3.8 is EOL and no longer published for the
+    # ubuntu-latest runner image)
+    - name: Set up Python
+      uses: actions/setup-python@v6
       with:
-        python-version: '3.8'
-        architecture: 'x64'
+        python-version: '3.13'
         cache: 'pip'
 
     # Install dependencies with `pip`
@@ -52,4 +58,6 @@ jobs:
         git add .
         # Force the build to succeed, even if no files were changed
         git commit -m 'Update generated files' || true
-        git push
+        # Rebase on top of anything pushed meanwhile, then retry the push
+        git pull --rebase --autostash origin master || true
+        git push || { git pull --rebase --autostash origin master && git push; }

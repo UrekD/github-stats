@@ -108,14 +108,19 @@ def github_activity(since: dt.date, login: str) -> Dict[str, Any]:
     return {"by_day": by_day, "repos": repos, "status": "ok"}
 
 
-def gitlab_activity(since: dt.date, max_pages: int = 10) -> Dict[str, Any]:
+def gitlab_activity(
+    since: dt.date, max_pages: int = 10, max_projects: int = 60
+) -> Dict[str, Any]:
     """
-    Commits per day from the authenticated user's push events.
+    Commits per day actually authored by the user.
 
-    Deliberately uses /events rather than walking every project: this instance
-    has 600+ member projects, so a per-project commit query would cost hundreds
-    of API calls per run, while push events return the same information in a
-    couple of pages and are already scoped to the token's user.
+    Push events are used only to find *which* projects were active - this
+    instance has 600+ member projects, so walking all of them would cost
+    hundreds of calls. Their commit_count is deliberately not trusted as the
+    answer: it counts commits pushed, so rebases, force-pushes and merge-request
+    merges re-count commits that were already counted, inflating the total.
+    Each active project is therefore re-read and counted per commit SHA,
+    keeping only commits this user authored.
     """
     token = os.getenv("GITLAB_TOKEN")
     if not token:
@@ -125,8 +130,20 @@ def gitlab_activity(since: dt.date, max_pages: int = 10) -> Dict[str, Any]:
     if not isinstance(me, dict):
         return {"by_day": {}, "repos": 0, "status": "auth failed"}
 
-    by_day: Dict[str, int] = {}
-    projects: Set[int] = set()
+    identities = {
+        x.lower()
+        for x in (
+            me.get("username", ""),
+            me.get("name", ""),
+            me.get("email", ""),
+            me.get("public_email", ""),
+        )
+        if x
+    }
+
+    # Pass 1: which projects saw pushes (an upper bound, not the answer)
+    active: Set[int] = set()
+    pushed = 0
     for page in range(1, max_pages + 1):
         events = _get(
             f"{base}/api/v4/events",
@@ -139,16 +156,51 @@ def gitlab_activity(since: dt.date, max_pages: int = 10) -> Dict[str, Any]:
         if not isinstance(events, list) or not events:
             break
         for event in events:
-            count = (event.get("push_data") or {}).get("commit_count", 0) or 0
-            day = _day(event.get("created_at"))
-            if not count or not day:
-                continue
-            by_day[day] = by_day.get(day, 0) + count
+            pushed += (event.get("push_data") or {}).get("commit_count", 0) or 0
             if event.get("project_id"):
-                projects.add(event["project_id"])
+                active.add(event["project_id"])
         if len(events) < 100:
             break
-    return {"by_day": by_day, "repos": len(projects), "status": "ok"}
+
+    # Pass 2: count authored commits per active project, deduplicated by SHA
+    by_day: Dict[str, int] = {}
+    seen: Set[str] = set()
+    counted_projects = 0
+    for pid in sorted(active)[:max_projects]:
+        had = False
+        for page in range(1, 4):
+            commits = _get(
+                f"{base}/api/v4/projects/{pid}/repository/commits",
+                token,
+                since=since.isoformat(),
+                per_page=100,
+                page=page,
+            )
+            if not isinstance(commits, list) or not commits:
+                break
+            for commit in commits:
+                sha = commit.get("id", "")
+                if not sha or sha in seen:
+                    continue
+                author = (commit.get("author_email", "") or "").lower()
+                name = (commit.get("author_name", "") or "").lower()
+                if identities and author not in identities and name not in identities:
+                    continue
+                seen.add(sha)
+                had = True
+                day = _day(commit.get("created_at") or commit.get("committed_date"))
+                if day:
+                    by_day[day] = by_day.get(day, 0) + 1
+            if len(commits) < 100:
+                break
+        if had:
+            counted_projects += 1
+
+    print(
+        f"gitlab: push events report {pushed} commits, "
+        f"{len(seen)} authored across {counted_projects} project(s)"
+    )
+    return {"by_day": by_day, "repos": counted_projects, "status": "ok", "note": "live"}
 
 
 def _load_forgejo_snapshot(since: dt.date) -> Optional[Dict[str, int]]:

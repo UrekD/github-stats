@@ -88,8 +88,8 @@ svg {
 </style>
 <rect id="background" x="5" y="5" />
 <text class="title" x="20" y="30">Contributions (all sources)</text>
-<text class="label" x="20" y="52">GitHub</text><rect class="bar-track" x="170" y="43" width="120" height="10" /><rect class="bar" x="170" y="43" width="120" height="10" /><text class="value" x="300" y="52">101</text><text class="muted" x="348" y="52">2r</text>
+<text class="label" x="20" y="52">GitHub</text><rect class="bar-track" x="170" y="43" width="120" height="10" /><rect class="bar" x="170" y="43" width="120" height="10" /><text class="value" x="300" y="52">100</text><text class="muted" x="348" y="52">1r</text>
 <text class="label" x="20" y="76">GitLab (flint.si)</text><text class="muted" x="170" y="76">no token</text>
 <text class="label" x="20" y="100">git.urek.eu</text><text class="muted" x="170" y="100">no token</text>
-<text class="muted" x="20" y="132">101 commits across 1 platform(s) · last 30 days · r = repos touched</text>
+<text class="muted" x="20" y="132">100 commits across 1 platform(s) · last 30 days · r = repos touched</text>
 </svg>

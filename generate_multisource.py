@@ -1,48 +1,50 @@
 #!/usr/bin/python3
 """
-Cross-platform contribution card.
+Cross-platform contribution heatmap.
 
-GitHub's own profile already shows its contribution graph, so this card exists
-to aggregate activity that GitHub cannot see: the Flint GitLab instance and the
-self-hosted git.urek.eu (Gitea-family) instance, alongside GitHub.
+GitHub's profile already renders its own contribution graph, so this card exists
+to show activity GitHub cannot see: the Flint GitLab instance and the
+self-hosted git.urek.eu instance, merged into one map of squares. Each square is
+one day, shaded by the combined contribution count across every reachable
+source.
 
-Each platform is optional. A platform whose token is not configured is skipped
-and reported as such rather than failing the whole card, so the workflow can run
-before every secret exists.
+Each source is optional. A source without working access is listed with its
+status instead of failing the whole card, so the workflow can run before every
+credential exists.
 
 Env:
   ACCESS_TOKEN / GITHUB_TOKEN  GitHub token (required)
-  GITLAB_TOKEN                 Personal access token for the GitLab instance
+  GITLAB_TOKEN                 Read-only API token for the GitLab instance
   UREK_TOKEN                   Token for git.urek.eu
   GITLAB_URL                   default https://gitlab.flint.si
   UREK_URL                     default https://git.urek.eu
-  MULTISOURCE_DAYS             lookback window in days, default 30
+  MULTISOURCE_DAYS             lookback window in days, default 90
 """
 
 import datetime as dt
 import os
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import requests
 
 import gh_api
 from svg_style import card
 
-WIDTH = 420
-ROW_H = 24
+WIDTH = 440
+CELL = 11
+GAP = 3
+WEEKDAYS = ("Mon", "Wed", "Fri")
 
 
 def _get(url: str, token: str, **params: Any) -> Optional[Any]:
     """
     GET a JSON endpoint, returning None when unavailable.
     """
+    headers = {"Accept": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     try:
-        r = requests.get(
-            url,
-            headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
-            params=params or None,
-            timeout=30,
-        )
+        r = requests.get(url, headers=headers, params=params or None, timeout=30)
     except requests.RequestException as e:
         print(f"{url} unreachable: {e!r}")
         return None
@@ -59,165 +61,218 @@ def _get(url: str, token: str, **params: Any) -> Optional[Any]:
         return None
 
 
-def _identities(logins: Set[str], names: Set[str]) -> Set[str]:
+def _day(value: Optional[str]) -> Optional[str]:
     """
-    Lower-cased identity strings used to match commit authors.
+    Normalise an ISO timestamp to a YYYY-MM-DD key.
     """
-    out = {x.lower() for x in logins if x}
-    out |= {x.lower() for x in names if x}
-    return out
+    return value[:10] if value else None
 
 
-def github_activity(since: dt.datetime, login: str) -> Dict[str, Any]:
+def github_activity(since: dt.date, login: str) -> Dict[str, Any]:
     """
-    Count commits on owned repositories inside the window.
+    Commits per day on owned repositories inside the window.
 
-    The GitHub commits endpoint filters by author server-side, so every row it
-    returns already belongs to this user. Capped at 100 commits per repo.
-
-    Note: owned repos only. Commits in other people's repositories are not
-    visible through this path.
+    The commits endpoint filters by author server-side. Capped at 100 commits
+    per repo, and owned repos only - commits in other people's repositories are
+    not visible through this path.
     """
     token = os.getenv("ACCESS_TOKEN") or os.getenv("GITHUB_TOKEN") or ""
-    commits = repos = 0
+    by_day: Dict[str, int] = {}
+    repos = 0
     for repo in gh_api.owned_repos():
         page = _get(
             f"https://api.github.com/repos/{repo['full_name']}/commits",
             token,
             author=login,
-            since=since.isoformat(),
+            since=f"{since.isoformat()}T00:00:00Z",
             per_page=100,
         )
         if not isinstance(page, list) or not page:
             continue
         repos += 1
-        commits += len(page)
-    return {"repos": repos, "commits": commits, "status": "ok"}
+        for commit in page:
+            day = _day(commit.get("commit", {}).get("author", {}).get("date"))
+            if day:
+                by_day[day] = by_day.get(day, 0) + 1
+    return {"by_day": by_day, "repos": repos, "status": "ok"}
 
 
-def gitlab_activity(since: dt.datetime, ids: Set[str]) -> Dict[str, Any]:
+def gitlab_activity(since: dt.date, max_pages: int = 10) -> Dict[str, Any]:
     """
-    Count commits across every project the token's user belongs to.
+    Commits per day from the authenticated user's push events.
 
-    GitLab filters commits by author email/name rather than username, so the
-    match is done client-side against every known identity.
+    Deliberately uses /events rather than walking every project: this instance
+    has 600+ member projects, so a per-project commit query would cost hundreds
+    of API calls per run, while push events return the same information in a
+    couple of pages and are already scoped to the token's user.
     """
     token = os.getenv("GITLAB_TOKEN")
     if not token:
-        return {"repos": 0, "commits": 0, "status": "no token"}
+        return {"by_day": {}, "repos": 0, "status": "no token"}
     base = os.getenv("GITLAB_URL", "https://gitlab.flint.si").rstrip("/")
     me = _get(f"{base}/api/v4/user", token)
     if not isinstance(me, dict):
-        return {"repos": 0, "commits": 0, "status": "auth failed"}
-    ids = ids | _identities({me.get("username", "")}, {me.get("name", "")})
-    projects = _get(f"{base}/api/v4/projects", token, membership=True, per_page=100)
-    commits = repos = 0
-    for proj in projects if isinstance(projects, list) else []:
-        page = _get(
-            f"{base}/api/v4/projects/{proj['id']}/repository/commits",
+        return {"by_day": {}, "repos": 0, "status": "auth failed"}
+
+    by_day: Dict[str, int] = {}
+    projects: Set[int] = set()
+    for page in range(1, max_pages + 1):
+        events = _get(
+            f"{base}/api/v4/events",
             token,
-            since=since.date().isoformat(),
+            action="pushed",
+            after=since.isoformat(),
             per_page=100,
+            page=page,
         )
-        if not isinstance(page, list):
-            continue
-        hits = sum(
-            1
-            for c in page
-            if (c.get("author_email", "") or "").lower() in ids
-            or (c.get("author_name", "") or "").lower() in ids
-        )
-        if hits:
-            repos += 1
-            commits += hits
-    return {"repos": repos, "commits": commits, "status": "ok"}
+        if not isinstance(events, list) or not events:
+            break
+        for event in events:
+            count = (event.get("push_data") or {}).get("commit_count", 0) or 0
+            day = _day(event.get("created_at"))
+            if not count or not day:
+                continue
+            by_day[day] = by_day.get(day, 0) + count
+            if event.get("project_id"):
+                projects.add(event["project_id"])
+        if len(events) < 100:
+            break
+    return {"by_day": by_day, "repos": len(projects), "status": "ok"}
 
 
-def urek_activity(since: dt.datetime, ids: Set[str], login: str) -> Dict[str, Any]:
+def urek_activity(since: dt.date, login: str) -> Dict[str, Any]:
     """
-    Count commits on git.urek.eu repositories (Gitea-family API).
+    Commits per day on git.urek.eu repositories (Gitea-family API).
     """
     token = os.getenv("UREK_TOKEN")
     if not token:
-        return {"repos": 0, "commits": 0, "status": "no token"}
+        return {"by_day": {}, "repos": 0, "status": "no token"}
     base = os.getenv("UREK_URL", "https://git.urek.eu").rstrip("/")
     me = _get(f"{base}/api/v1/user", token)
     if not isinstance(me, dict):
-        return {"repos": 0, "commits": 0, "status": "auth failed"}
+        return {"by_day": {}, "repos": 0, "status": "auth failed"}
     login = me.get("login", "") or login
-    ids = ids | {login.lower()} if login else ids
     repos_list = _get(f"{base}/api/v1/user/repos", token, limit=50)
-    commits = repos = 0
+    by_day: Dict[str, int] = {}
+    repos = 0
     for repo in repos_list if isinstance(repos_list, list) else []:
         owner = (repo.get("owner") or {}).get("login", "")
         page = _get(
             f"{base}/api/v1/repos/{owner}/{repo.get('name', '')}/commits",
             token,
             author=login,
-            since=since.isoformat(),
+            since=f"{since.isoformat()}T00:00:00Z",
             limit=100,
         )
-        if not isinstance(page, list):
-            continue
-        if not page:
+        if not isinstance(page, list) or not page:
             continue
         repos += 1
-        commits += len(page)
-    return {"repos": repos, "commits": commits, "status": "ok"}
+        for c in page:
+            day = _day(c.get("commit", {}).get("author", {}).get("date"))
+            if day:
+                by_day[day] = by_day.get(day, 0) + 1
+    return {"by_day": by_day, "repos": repos, "status": "ok"}
 
 
-def render(rows: List[Dict[str, Any]], days: int) -> str:
+def bucket(count: int) -> int:
     """
-    Draw the aggregated card.
+    Map a combined daily count onto a 0-4 shade.
     """
-    active = [r for r in rows if r["status"] == "ok"]
-    height = 62 + ROW_H * max(len(rows), 1) + 30
-    total_commits = sum(r["commits"] for r in active)
-    peak = max((r["commits"] for r in active), default=0) or 1
+    if count <= 0:
+        return 0
+    if count < 3:
+        return 1
+    if count < 6:
+        return 2
+    if count < 11:
+        return 3
+    return 4
 
-    body = []
-    y = 52
-    for row in rows:
-        if row["status"] == "ok":
-            bar_w = int(120 * row["commits"] / peak)
-            detail = f'<rect class="bar-track" x="170" y="{y - 9}" width="120" height="10" />' \
-                     f'<rect class="bar" x="170" y="{y - 9}" width="{max(bar_w, 1)}" height="10" />' \
-                     f'<text class="value" x="300" y="{y}">{row["commits"]:,}</text>' \
-                     f'<text class="muted" x="348" y="{y}">{row["repos"]}r</text>'
-        else:
-            detail = f'<text class="muted" x="170" y="{y}">{row["status"]}</text>'
+
+def render(
+    rows: List[Dict[str, Any]], combined: Dict[str, int], days: int, since: dt.date
+) -> str:
+    """
+    Draw the per-day heatmap plus a per-source summary.
+    """
+    today = dt.date.today()
+    # Walk backwards week-by-week so columns are weeks and rows are weekdays
+    columns: List[List[Tuple[dt.date, int]]] = []
+    cursor = today
+    while cursor >= since:
+        column = []
+        for _ in range(7):
+            if cursor >= since:
+                column.append((cursor, combined.get(cursor.isoformat(), 0)))
+            cursor -= dt.timedelta(days=1)
+        columns.insert(0, column)
+
+    x0, y0 = 46, 54
+    cells = []
+    for col, column in enumerate(columns):
+        for row, (day, count) in enumerate(column):
+            cells.append(
+                f'<rect class="cell-{bucket(count)}" '
+                f'x="{x0 + col * (CELL + GAP)}" y="{y0 + row * (CELL + GAP)}" '
+                f'width="{CELL}" height="{CELL}" rx="2" ry="2">'
+                f"<title>{day.isoformat()}: {count}</title></rect>"
+            )
+
+    height = y0 + 7 * (CELL + GAP) + 20 + 22 * len(rows) + 16
+    body = ["\n".join(cells)]
+    for i, name in enumerate(WEEKDAYS):
         body.append(
-            f'<text class="label" x="20" y="{y}">{row["name"][:22]}</text>{detail}'
+            f'<text class="muted" x="{x0 - 8}" y="{y0 + i * 2 * (CELL + GAP) + 9}" '
+            f'text-anchor="end">{name}</text>'
         )
-        y += ROW_H
+
+    y = y0 + 7 * (CELL + GAP) + 20
+    total = sum(r["repos"] and sum(r["by_day"].values()) or 0 for r in rows)
+    for row in rows:
+        detail = (
+            f'{sum(row["by_day"].values()):,} commits · {row["repos"]} repos'
+            if row["status"] == "ok"
+            else row["status"]
+        )
+        body.append(f'<text class="label" x="20" y="{y}">{row["name"][:20]}</text>')
+        body.append(
+            f'<text class="{"value" if row["status"] == "ok" else "muted"}" '
+            f'x="140" y="{y}">{detail}</text>'
+        )
+        y += 22
 
     body.append(
-        f'<text class="muted" x="20" y="{y + 8}">'
-        f'{total_commits:,} commits across {len(active)} platform(s) · last {days} days · '
-        f'r = repos touched</text>'
+        f'<text class="muted" x="20" y="{y + 6}">'
+        f'{total:,} contributions · {len(columns)} weeks · all sources</text>'
     )
     return card(WIDTH, height, "Contributions (all sources)", "\n".join(body))
 
 
 def main() -> None:
-    days = int(os.getenv("MULTISOURCE_DAYS", "30"))
-    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)
+    days = int(os.getenv("MULTISOURCE_DAYS", "90"))
+    today = dt.date.today()
+    since = today - dt.timedelta(days=days)
 
     token = os.getenv("ACCESS_TOKEN") or os.getenv("GITHUB_TOKEN") or ""
     me = gh_api.rest("user") if token else None
     login = (me or {}).get("login", "")
-    ids = _identities({login}, {(me or {}).get("name", "")})
 
     rows = [
         {"name": "GitHub", **github_activity(since, login)},
-        {"name": "GitLab (flint.si)", **gitlab_activity(since, ids)},
-        {"name": "git.urek.eu", **urek_activity(since, ids, login)},
+        {"name": "GitLab flint.si", **gitlab_activity(since)},
+        {"name": "git.urek.eu", **urek_activity(since, login)},
     ]
+
+    combined: Dict[str, int] = {}
+    for row in rows:
+        for day, count in row["by_day"].items():
+            combined[day] = combined.get(day, 0) + count
+
     gh_api.ensure_dir("generated")
     with open("generated/multisource.svg", "w") as f:
-        f.write(render(rows, days))
-    summary = ", ".join(f"{r['name']}={r['commits']}({r['status']})" for r in rows)
-    print(f"generated/multisource.svg written · {days}d window · {summary}")
+        f.write(render(rows, combined, days, since))
+    summary = ", ".join(f"{r['name']}={sum(r['by_day'].values())}({r['status']})" for r in rows)
+    print(f"generated/multisource.svg written · {days}d · {summary}")
 
 
 if __name__ == "__main__":

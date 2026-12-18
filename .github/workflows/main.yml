@@ -60,15 +60,22 @@ jobs:
       env:
         ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
 
+    # Aggregates GitHub + the Flint GitLab + git.urek.eu. Platforms without a
+    # configured token are skipped and shown as such on the card.
+    - name: Generate cross-platform contribution card
+      continue-on-error: true
+      run: python3 generate_multisource.py
+      env:
+        ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+        GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        UREK_TOKEN: ${{ secrets.UREK_TOKEN }}
+        GITLAB_URL: https://gitlab.flint.si
+        UREK_URL: https://git.urek.eu
+        MULTISOURCE_DAYS: '30'
+
     - name: Record traffic history and draw trend
       continue-on-error: true
       run: python3 generate_traffic_trend.py
-      env:
-        ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
-
-    - name: Generate contribution streak card
-      continue-on-error: true
-      run: python3 generate_streak.py
       env:
         ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
 

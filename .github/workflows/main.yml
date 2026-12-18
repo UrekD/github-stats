@@ -10,20 +10,26 @@ on:
 permissions:
   contents: write
 
+# Avoid overlapping runs (e.g. a scheduled run racing a push) fighting over the
+# committed generated/ files
+concurrency:
+  group: generate-stats-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
     # Check out repository under $GITHUB_WORKSPACE, so the job can access it
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v6
 
-    # Run using Python 3.8 for consistency and aiohttp
-    - name: Set up Python 3.8
-      uses: actions/setup-python@v4
+    # Run on a supported Python (3.8 is EOL and no longer published for the
+    # ubuntu-latest runner image)
+    - name: Set up Python
+      uses: actions/setup-python@v6
       with:
-        python-version: '3.8'
-        architecture: 'x64'
+        python-version: '3.13'
         cache: 'pip'
 
     # Install dependencies with `pip`
@@ -34,6 +40,7 @@ jobs:
 
     # Generate all statistics images
     - name: Generate images
+      id: generate
       run: |
         python3 --version
         python3 generate_images.py
@@ -44,12 +51,35 @@ jobs:
         EXCLUDED_LANGS: ${{ secrets.EXCLUDED_LANGS }}
         EXCLUDE_FORKED_REPOS: true
 
+    # Extra stat cards. Kept non-fatal so a problem in one of these can never
+    # stop the main overview/languages badges from being refreshed.
+    - name: Generate top repositories card
+      if: always() && steps.generate.outcome != 'skipped'
+      continue-on-error: true
+      run: python3 generate_top_repos.py
+      env:
+        ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+
+    - name: Record traffic history and draw trend
+      continue-on-error: true
+      run: python3 generate_traffic_trend.py
+      env:
+        ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+
+    - name: Generate contribution streak card
+      continue-on-error: true
+      run: python3 generate_streak.py
+      env:
+        ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+
     # Commit all changed files to the repository
     - name: Commit to the repo
       run: |
-        git config --global user.name "jstrieb/github-stats"
-        git config --global user.email "github-stats[bot]@jstrieb.github.io"
+        git config --global user.name "github-stats[bot]"
+        git config --global user.email "github-stats[bot]@users.noreply.github.com"
         git add .
         # Force the build to succeed, even if no files were changed
         git commit -m 'Update generated files' || true
-        git push
+        # checkout@v6 leaves a detached HEAD, so push the current commit onto the
+        # branch that triggered this run rather than relying on the checked out branch
+        git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"

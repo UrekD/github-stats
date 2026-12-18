@@ -51,8 +51,8 @@ class Queries(object):
             result = await r_async.json()
             if result is not None:
                 return result
-        except:
-            print("aiohttp failed for GraphQL query")
+        except Exception as e:
+            print(f"aiohttp failed for GraphQL query: {e!r}")
             # Fall back on non-async requests
             async with self.semaphore:
                 r_requests = requests.post(
@@ -88,17 +88,24 @@ class Queries(object):
                         headers=headers,
                         params=tuple(params.items()),
                     )
+                if r_async.status == 204:
+                    # GitHub returns 204 No Content (with a non-JSON content
+                    # type) when no stats exist for this repository.
+                    return dict()
                 if r_async.status == 202:
-                    # print(f"{path} returned 202. Retrying...")
+                    # Stats are still being computed by GitHub; retry.
                     print(f"A path returned 202. Retrying...")
                     await asyncio.sleep(2)
                     continue
+                if r_async.status != 200:
+                    print(f"{path} returned {r_async.status}. Skipping.")
+                    return dict()
 
-                result = await r_async.json()
+                result = await r_async.json(content_type=None)
                 if result is not None:
                     return result
-            except:
-                print("aiohttp failed for rest query")
+            except Exception as e:
+                print(f"aiohttp failed for rest query: {e!r}")
                 # Fall back on non-async requests
                 async with self.semaphore:
                     r_requests = requests.get(
@@ -110,6 +117,8 @@ class Queries(object):
                         print(f"A path returned 202. Retrying...")
                         await asyncio.sleep(2)
                         continue
+                    elif r_requests.status_code == 204:
+                        return dict()
                     elif r_requests.status_code == 200:
                         return r_requests.json()
         # print(f"There were too many 202s. Data for {path} will be incomplete.")

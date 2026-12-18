@@ -8,9 +8,12 @@ self-hosted git.urek.eu instance, merged into one map of squares. Each square is
 one day, shaded by the combined contribution count across every reachable
 source.
 
-Each source is optional. A source without working access is listed with its
-status instead of failing the whole card, so the workflow can run before every
-credential exists.
+Sources are optional and named only by platform - repository and project names
+are never rendered, so the card is safe to embed on a public profile.
+
+git.urek.eu resolves to a private address (172.22.2.222) and is unreachable from
+GitHub-hosted runners, so it is exported from inside the network and committed as
+a snapshot; CI reads that file when the live API cannot be reached.
 
 Env:
   ACCESS_TOKEN / GITHUB_TOKEN  GitHub token (required)
@@ -18,10 +21,15 @@ Env:
   UREK_TOKEN                   Token for git.urek.eu
   GITLAB_URL                   default https://gitlab.flint.si
   UREK_URL                     default https://git.urek.eu
-  MULTISOURCE_DAYS             lookback window in days, default 90
+  MULTISOURCE_DAYS             lookback window in days, default 365
+  FORGEJO_SNAPSHOT             default data/forgejo-activity.json
+
+Run with --export-forgejo from inside the network to refresh that snapshot:
+  UREK_TOKEN=... python3 generate_multisource.py --export-forgejo
 """
 
 import datetime as dt
+import json
 import os
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -31,12 +39,13 @@ import gh_api
 from svg_style import card
 
 WIDTH = 440
-CELL = 11
-GAP = 3
+CELL = 5
+GAP = 2
+FORGEJO_SNAPSHOT = os.getenv("FORGEJO_SNAPSHOT", "data/forgejo-activity.json")
 WEEKDAYS = ("Mon", "Wed", "Fri")
 
 
-def _get(url: str, token: str, **params: Any) -> Optional[Any]:
+def _get(url: str, token: str, timeout: int = 30, **params: Any) -> Optional[Any]:
     """
     GET a JSON endpoint, returning None when unavailable.
     """
@@ -44,7 +53,9 @@ def _get(url: str, token: str, **params: Any) -> Optional[Any]:
     if token:
         headers["Authorization"] = f"Bearer {token}"
     try:
-        r = requests.get(url, headers=headers, params=params or None, timeout=30)
+        r = requests.get(
+            url, headers=headers, params=params or None, timeout=timeout
+        )
     except requests.RequestException as e:
         print(f"{url} unreachable: {e!r}")
         return None
@@ -140,17 +151,56 @@ def gitlab_activity(since: dt.date, max_pages: int = 10) -> Dict[str, Any]:
     return {"by_day": by_day, "repos": len(projects), "status": "ok"}
 
 
+def _load_forgejo_snapshot(since: dt.date) -> Optional[Dict[str, int]]:
+    """
+    Read a previously exported Forgejo snapshot, dropping days outside window.
+    """
+    if not os.path.isfile(FORGEJO_SNAPSHOT):
+        return None
+    try:
+        with open(FORGEJO_SNAPSHOT) as f:
+            payload = json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"{FORGEJO_SNAPSHOT} unreadable: {e!r}")
+        return None
+    days = payload.get("days", {}) if isinstance(payload, dict) else {}
+    low, high = since.isoformat(), dt.date.today().isoformat()
+    return {d: c for d, c in days.items() if low <= d <= high}
+
+
 def urek_activity(since: dt.date, login: str) -> Dict[str, Any]:
     """
-    Commits per day on git.urek.eu repositories (Gitea-family API).
+    Commits per day on git.urek.eu.
+
+    The host is only reachable from inside the network, so a failed probe falls
+    back to the committed snapshot rather than stalling the workflow on
+    per-repository timeouts.
     """
     token = os.getenv("UREK_TOKEN")
-    if not token:
-        return {"by_day": {}, "repos": 0, "status": "no token"}
     base = os.getenv("UREK_URL", "https://git.urek.eu").rstrip("/")
+    if token:
+        probe = _get(f"{base}/api/v1/user", token, timeout=6)
+        if not isinstance(probe, dict):
+            print("git.urek.eu unreachable - falling back to snapshot")
+    else:
+        print("no UREK_TOKEN - falling back to snapshot")
+
+    snapshot = _load_forgejo_snapshot(since)
+    if snapshot is not None:
+        generated = ""
+        try:
+            with open(FORGEJO_SNAPSHOT) as f:
+                generated = json.load(f).get("generated_at", "")[:10]
+        except (OSError, ValueError):
+            pass
+        label = f"snapshot {generated}" if generated else "snapshot"
+        return {"by_day": snapshot, "repos": 0, "status": "ok", "note": label}
+
+    if not token:
+        return {"by_day": {}, "repos": 0, "status": "no data"}
     me = _get(f"{base}/api/v1/user", token)
     if not isinstance(me, dict):
-        return {"by_day": {}, "repos": 0, "status": "auth failed"}
+        return {"by_day": {}, "repos": 0, "status": "no data"}
     login = me.get("login", "") or login
     repos_list = _get(f"{base}/api/v1/user/repos", token, limit=50)
     by_day: Dict[str, int] = {}
@@ -171,7 +221,7 @@ def urek_activity(since: dt.date, login: str) -> Dict[str, Any]:
             day = _day(c.get("commit", {}).get("author", {}).get("date"))
             if day:
                 by_day[day] = by_day.get(day, 0) + 1
-    return {"by_day": by_day, "repos": repos, "status": "ok"}
+    return {"by_day": by_day, "repos": repos, "status": "ok", "note": "live"}
 
 
 def bucket(count: int) -> int:
@@ -227,10 +277,11 @@ def render(
         )
 
     y = y0 + 7 * (CELL + GAP) + 20
-    total = sum(r["repos"] and sum(r["by_day"].values()) or 0 for r in rows)
+    total = sum(sum(r["by_day"].values()) for r in rows)
     for row in rows:
         detail = (
-            f'{sum(row["by_day"].values()):,} commits · {row["repos"]} repos'
+            f'{sum(row["by_day"].values()):,} commits'
+            + (f' ({row["note"]})' if row.get("note") and row["status"] == "ok" else "")
             if row["status"] == "ok"
             else row["status"]
         )
@@ -249,7 +300,7 @@ def render(
 
 
 def main() -> None:
-    days = int(os.getenv("MULTISOURCE_DAYS", "90"))
+    days = int(os.getenv("MULTISOURCE_DAYS", "365"))
     today = dt.date.today()
     since = today - dt.timedelta(days=days)
 
@@ -259,8 +310,8 @@ def main() -> None:
 
     rows = [
         {"name": "GitHub", **github_activity(since, login)},
-        {"name": "GitLab flint.si", **gitlab_activity(since)},
-        {"name": "git.urek.eu", **urek_activity(since, login)},
+        {"name": "GitLab (private)", **gitlab_activity(since)},
+        {"name": "Forgejo (private)", **urek_activity(since, login)},
     ]
 
     combined: Dict[str, int] = {}
@@ -275,5 +326,45 @@ def main() -> None:
     print(f"generated/multisource.svg written · {days}d · {summary}")
 
 
+def export_forgejo(days: int) -> None:
+    """
+    Write the Forgejo snapshot from inside the network. Run this locally; the
+    resulting file is committed so CI can use it without reaching the host.
+    """
+    since = dt.date.today() - dt.timedelta(days=days)
+    token = os.getenv("UREK_TOKEN")
+    if not token:
+        raise SystemExit("UREK_TOKEN must be set to export a snapshot")
+    base = os.getenv("UREK_URL", "https://git.urek.eu").rstrip("/")
+    me = _get(f"{base}/api/v1/user", token)
+    login = (me or {}).get("login", "")
+    result = urek_activity(since, login)
+    if result["status"] != "ok":
+        raise SystemExit(f"export failed: {result['status']}")
+    gh_api.ensure_dir(os.path.dirname(FORGEJO_SNAPSHOT))
+    with open(FORGEJO_SNAPSHOT, "w") as f:
+        json.dump(
+            {
+                "source": "git.urek.eu",
+                "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+                "window_days": days,
+                "days": result["by_day"],
+            },
+            f,
+            indent=1,
+            sort_keys=True,
+        )
+        f.write("\n")
+    print(
+        f"{FORGEJO_SNAPSHOT} written: {sum(result['by_day'].values())} commits "
+        f"across {len(result['by_day'])} active days ({days}d window)"
+    )
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if "--export-forgejo" in sys.argv:
+        export_forgejo(int(os.getenv("MULTISOURCE_DAYS", "365")))
+    else:
+        main()

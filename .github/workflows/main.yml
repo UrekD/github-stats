@@ -60,18 +60,19 @@ jobs:
       env:
         ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
 
-    # Aggregates GitHub + the Flint GitLab + git.urek.eu. Platforms without a
-    # configured token are skipped and shown as such on the card.
+    # Aggregates GitHub + the private GitLab live, plus the private Forgejo from
+    # a committed snapshot: git.urek.eu resolves to 172.22.2.222 and is only
+    # reachable from inside the network, so runners cannot poll it. Refresh the
+    # snapshot from inside the network with:
+    #   UREK_TOKEN=... python3 generate_multisource.py --export-forgejo
     - name: Generate cross-platform contribution card
       continue-on-error: true
       run: python3 generate_multisource.py
       env:
         ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
         GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
-        UREK_TOKEN: ${{ secrets.UREK_TOKEN }}
         GITLAB_URL: https://gitlab.flint.si
-        UREK_URL: https://git.urek.eu
-        MULTISOURCE_DAYS: '30'
+        MULTISOURCE_DAYS: '365'
 
     - name: Record traffic history and draw trend
       continue-on-error: true

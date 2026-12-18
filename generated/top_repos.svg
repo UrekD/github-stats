@@ -1,0 +1,124 @@
+<svg id="gh-dark-mode-only" width="460" height="266" xmlns="http://www.w3.org/2000/svg">
+<style>
+svg {
+  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial,
+    sans-serif, Apple Color Emoji, Segoe UI Emoji;
+  font-size: 14px;
+  line-height: 21px;
+  color: rgb(88, 96, 105);
+}
+
+#background {
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
+  fill: white;
+  stroke: rgb(225, 228, 232);
+  stroke-width: 1px;
+  rx: 6px;
+  ry: 6px;
+}
+
+#gh-dark-mode-only:target #background {
+  fill: #0d1117;
+  stroke: #30363d;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  fill: rgb(3, 102, 214);
+}
+
+#gh-dark-mode-only:target .title {
+  fill: #58a6ff;
+}
+
+.label {
+  font-size: 12px;
+  fill: rgb(88, 96, 105);
+}
+
+#gh-dark-mode-only:target .label {
+  fill: #c9d1d9;
+}
+
+.value {
+  font-size: 12px;
+  font-weight: 600;
+  fill: rgb(3, 102, 214);
+}
+
+#gh-dark-mode-only:target .value {
+  fill: #58a6ff;
+}
+
+.muted {
+  font-size: 11px;
+  fill: rgb(140, 149, 157);
+}
+
+.bar-track {
+  fill: rgb(235, 238, 240);
+  rx: 3px;
+  ry: 3px;
+}
+
+#gh-dark-mode-only:target .bar-track {
+  fill: #21262d;
+}
+
+.bar {
+  fill: rgb(3, 102, 214);
+  rx: 3px;
+  ry: 3px;
+}
+
+#gh-dark-mode-only:target .bar {
+  fill: #58a6ff;
+}
+
+.grid-line {
+  stroke: rgb(225, 228, 232);
+  stroke-width: 1px;
+}
+
+#gh-dark-mode-only:target .grid-line {
+  stroke: #21262d;
+}
+
+.cell-0 {
+  fill: rgb(235, 238, 240);
+}
+
+#gh-dark-mode-only:target .cell-0 {
+  fill: #161b22;
+}
+
+.cell-1 {
+  fill: #9be9a8;
+}
+
+.cell-2 {
+  fill: #40c463;
+}
+
+.cell-3 {
+  fill: #30a14e;
+}
+
+.cell-4 {
+  fill: #216e39;
+}
+</style>
+<rect id="background" x="5" y="5" />
+<text class="title" x="20" y="30">Top repositories</text>
+<text class="label" x="20" y="52">Egregoria</text><rect class="bar-track" x="180" y="43" width="150" height="10" /><rect class="bar" x="180" y="43" width="150" height="10" /><text class="value" x="340" y="52">4,258</text><text class="muted" x="392" y="52">0★</text>
+<text class="label" x="20" y="74">LivingWorld</text><rect class="bar-track" x="180" y="65" width="150" height="10" /><rect class="bar" x="180" y="65" width="4" height="10" /><text class="value" x="340" y="74">130</text><text class="muted" x="392" y="74">1★</text>
+<text class="label" x="20" y="96">github-repo-stats</text><rect class="bar-track" x="180" y="87" width="150" height="10" /><rect class="bar" x="180" y="87" width="1" height="10" /><text class="value" x="340" y="96">56</text><text class="muted" x="392" y="96">1★</text>
+<text class="label" x="20" y="118">Steam-Workshop-Monitor</text><rect class="bar-track" x="180" y="109" width="150" height="10" /><rect class="bar" x="180" y="109" width="1" height="10" /><text class="value" x="340" y="118">42</text><text class="muted" x="392" y="118">24★</text>
+<text class="label" x="20" y="140">Telegram-To-Discord</text><rect class="bar-track" x="180" y="131" width="150" height="10" /><rect class="bar" x="180" y="131" width="1" height="10" /><text class="value" x="340" y="140">30</text><text class="muted" x="392" y="140">51★</text>
+<text class="label" x="20" y="162">github-stats</text><rect class="bar-track" x="180" y="153" width="150" height="10" /><rect class="bar" x="180" y="153" width="1" height="10" /><text class="value" x="340" y="162">26</text><text class="muted" x="392" y="162">2★</text>
+<text class="label" x="20" y="184">ColonyScale</text><rect class="bar-track" x="180" y="175" width="150" height="10" /><rect class="bar" x="180" y="175" width="1" height="10" /><text class="value" x="340" y="184">22</text><text class="muted" x="392" y="184">0★</text>
+<text class="label" x="20" y="206">RimPrison</text><rect class="bar-track" x="180" y="197" width="150" height="10" /><rect class="bar" x="180" y="197" width="1" height="10" /><text class="value" x="340" y="206">12</text><text class="muted" x="392" y="206">0★</text>
+<text class="muted" x="20" y="234">clones · last 14 days · ★ = stars</text>
+</svg>

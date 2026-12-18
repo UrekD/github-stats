@@ -40,6 +40,7 @@ jobs:
 
     # Generate all statistics images
     - name: Generate images
+      id: generate
       run: |
         python3 --version
         python3 generate_images.py
@@ -49,6 +50,27 @@ jobs:
         EXCLUDED: ${{ secrets.EXCLUDED }}
         EXCLUDED_LANGS: ${{ secrets.EXCLUDED_LANGS }}
         EXCLUDE_FORKED_REPOS: true
+
+    # Extra stat cards. Kept non-fatal so a problem in one of these can never
+    # stop the main overview/languages badges from being refreshed.
+    - name: Generate top repositories card
+      if: always() && steps.generate.outcome != 'skipped'
+      continue-on-error: true
+      run: python3 generate_top_repos.py
+      env:
+        ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+
+    - name: Record traffic history and draw trend
+      continue-on-error: true
+      run: python3 generate_traffic_trend.py
+      env:
+        ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+
+    - name: Generate contribution streak card
+      continue-on-error: true
+      run: python3 generate_streak.py
+      env:
+        ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
 
     # Commit all changed files to the repository
     - name: Commit to the repo

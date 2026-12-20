@@ -113,10 +113,10 @@ svg {
 <rect id="background" x="5" y="5" />
 <text class="title" x="20" y="30">Traffic trend</text>
 <line class="grid-line" x1="30" y1="145" x2="430" y2="145" />
-<polyline fill="none" stroke="#216e39" stroke-width="2" points="30.0,55 430.0,55" />
-<polyline fill="none" stroke="#0366d6" stroke-width="2" points="30.0,55 430.0,55" />
+<polyline fill="none" stroke="#216e39" stroke-width="2" points="30.0,55 230.0,55 430.0,59" />
+<polyline fill="none" stroke="#0366d6" stroke-width="2" points="30.0,89 230.0,89 430.0,55" />
 <text class="muted" x="30" y="163">2026-12-18</text>
-<text class="muted" x="430" y="163" text-anchor="end">2026-12-19</text>
-<text class="label" x="30" y="183"><tspan fill="#0366d6">&#9644;</tspan> views (peak 120)  <tspan fill="#216e39">&#9644;</tspan> clones (peak 4,638)</text>
+<text class="muted" x="430" y="163" text-anchor="end">2026-12-20</text>
+<text class="label" x="30" y="183"><tspan fill="#0366d6">&#9644;</tspan> views (peak 191)  <tspan fill="#216e39">&#9644;</tspan> clones (peak 4,638)</text>
 <text class="muted" x="30" y="199">each line scaled to its own peak</text>
 </svg>

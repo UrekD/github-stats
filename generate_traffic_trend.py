@@ -62,6 +62,9 @@ def render(history: Dict[str, Dict[str, int]], days: int = 30) -> str:
     points = [(k, history[k].get("views", 0), history[k].get("clones", 0)) for k in keys]
     x0, x1 = 30, WIDTH - 30
     y0, y1 = 55, 55 + CHART_H
+    # Dates at y1+18, legend at y1+38, scale note at y1+54 must all sit inside
+    # the viewport, so grow the card to fit them plus a bottom margin.
+    height = y1 + 65
 
     def polyline(index: int) -> str:
         # Each series is scaled to its own peak: clones routinely exceed views
@@ -82,7 +85,7 @@ def render(history: Dict[str, Dict[str, int]], days: int = 30) -> str:
         f'<text class="muted" x="{x0}" y="{y1 + 18}">{keys[0]}</text>',
         f'<text class="muted" x="{x1}" y="{y1 + 18}" text-anchor="end">{keys[-1]}</text>',
         f'<text class="label" x="{x0}" y="{y1 + 38}">'
-        f'<tspan fill="#0366d6">&#9644;</tspan> views (peak {max(p[1] for p in points):,})  '
+        f'<tspan fill="#0366d6">&#9644;</tspan> views (peak {max(p[1] for p in points):,})&#160;&#160;'
         f'<tspan fill="#216e39">&#9644;</tspan> clones (peak {max(p[2] for p in points):,})</text>',
         '<text class="muted" x="' + str(x0) + '" y="' + str(y1 + 54) + '">'
         'each line scaled to its own peak</text>',

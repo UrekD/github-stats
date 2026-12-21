@@ -253,10 +253,17 @@ def urek_activity(since: dt.date, login: str) -> Dict[str, Any]:
 
 def urek_activity_live(since: dt.date, login: str) -> Dict[str, Any]:
     """
-    Live per-day commit counts on git.urek.eu, filtered to the author.
+    Live per-day commit counts on git.urek.eu, filtered to the user's commits.
 
     --export-forgejo calls this directly: an export must always pull fresh
     numbers, never re-wrap the stale snapshot on disk.
+
+    This instance's commits API ignores author=, since= and limit>50
+    (verified live 2026-12-21), so everything is done client-side: paginate
+    50/page, union SHAs across branches (merged feature branches share
+    history; unmerged ones contribute their own), then keep commits whose
+    author name/email contains "urek" within the window. Rebases that mint
+    new SHAs for the same patch can double-count across branches - accepted.
     """
     token = os.getenv("UREK_TOKEN")
     base = os.getenv("UREK_URL", "https://git.urek.eu").rstrip("/")
@@ -267,24 +274,60 @@ def urek_activity_live(since: dt.date, login: str) -> Dict[str, Any]:
         return {"by_day": {}, "repos": 0, "status": "no data"}
     login = me.get("login", "") or login
     repos_list = _get(f"{base}/api/v1/user/repos", token, limit=50)
+    since_iso = since.isoformat()
     by_day: Dict[str, int] = {}
     repos = 0
     for repo in repos_list if isinstance(repos_list, list) else []:
         owner = (repo.get("owner") or {}).get("login", "")
-        page = _get(
-            f"{base}/api/v1/repos/{owner}/{repo.get('name', '')}/commits",
-            token,
-            author=login,
-            since=f"{since.isoformat()}T00:00:00Z",
-            limit=100,
-        )
-        if not isinstance(page, list) or not page:
-            continue
-        repos += 1
-        for c in page:
-            day = _day(c.get("commit", {}).get("author", {}).get("date"))
-            if day:
-                by_day[day] = by_day.get(day, 0) + 1
+        full = f"{owner}/{repo.get('name', '')}"
+        branches = _get(f"{base}/api/v1/repos/{full}/branches", token, limit=50)
+        if not isinstance(branches, list) or not branches:
+            branches = [{"name": repo.get("default_branch") or "HEAD"}]
+        if len(branches) > 12:
+            print(f"{full}: {len(branches)} branches - capping at 12")
+        # Default branch first, so a capped branch list still covers it.
+        dflt = repo.get("default_branch")
+        branches.sort(key=lambda b: b.get("name") != dflt if isinstance(b, dict) else True)
+        branches = branches[:12]
+        seen: Set[str] = set()
+        mine = 0
+        for br in branches:
+            name = br.get("name") if isinstance(br, dict) else None
+            if not name:
+                continue
+            for page_no in range(1, 121):
+                batch = _get(
+                    f"{base}/api/v1/repos/{full}/commits",
+                    token,
+                    limit=50,
+                    page=page_no,
+                    sha=name,
+                )
+                if not isinstance(batch, list) or not batch:
+                    break
+                newest_author = ""
+                for c in batch:
+                    sha = c.get("sha")
+                    if not sha or sha in seen:
+                        continue
+                    seen.add(sha)
+                    author = c.get("commit", {}).get("author", {}) or {}
+                    ident = f"{author.get('name', '')} {author.get('email', '')}".lower()
+                    day = _day(author.get("date"))
+                    newest_author = max(newest_author, day or "")
+                    if "urek" in ident and day and day >= since_iso:
+                        by_day[day] = by_day.get(day, 0) + 1
+                        mine += 1
+                if len(batch) < 50:
+                    break
+                # Newest-first: once even the newest author date on a full
+                # page is before the window, the in-window slice is covered.
+                if newest_author and newest_author < since_iso:
+                    break
+                if page_no == 120:
+                    print(f"{full}@{name}: hit the 6000-commit ceiling - count is a floor")
+        if mine:
+            repos += 1
     return {"by_day": by_day, "repos": repos, "status": "ok", "note": "live"}
 
 

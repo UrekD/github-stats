@@ -394,20 +394,20 @@ svg {
 <rect class="cell-0" x="326" y="82" width="5" height="5" rx="2" ry="2"><title>2026-09-24: 0</title></rect>
 <rect class="cell-0" x="326" y="89" width="5" height="5" rx="2" ry="2"><title>2026-09-23: 0</title></rect>
 <rect class="cell-0" x="326" y="96" width="5" height="5" rx="2" ry="2"><title>2026-09-22: 0</title></rect>
-<rect class="cell-4" x="333" y="54" width="5" height="5" rx="2" ry="2"><title>2026-10-05: 27</title></rect>
-<rect class="cell-4" x="333" y="61" width="5" height="5" rx="2" ry="2"><title>2026-10-04: 15</title></rect>
+<rect class="cell-4" x="333" y="54" width="5" height="5" rx="2" ry="2"><title>2026-10-05: 21</title></rect>
+<rect class="cell-4" x="333" y="61" width="5" height="5" rx="2" ry="2"><title>2026-10-04: 14</title></rect>
 <rect class="cell-0" x="333" y="68" width="5" height="5" rx="2" ry="2"><title>2026-10-03: 0</title></rect>
 <rect class="cell-0" x="333" y="75" width="5" height="5" rx="2" ry="2"><title>2026-10-02: 0</title></rect>
-<rect class="cell-2" x="333" y="82" width="5" height="5" rx="2" ry="2"><title>2026-10-01: 3</title></rect>
+<rect class="cell-0" x="333" y="82" width="5" height="5" rx="2" ry="2"><title>2026-10-01: 0</title></rect>
 <rect class="cell-0" x="333" y="89" width="5" height="5" rx="2" ry="2"><title>2026-09-30: 0</title></rect>
 <rect class="cell-0" x="333" y="96" width="5" height="5" rx="2" ry="2"><title>2026-09-29: 0</title></rect>
 <rect class="cell-0" x="340" y="54" width="5" height="5" rx="2" ry="2"><title>2026-10-12: 0</title></rect>
-<rect class="cell-1" x="340" y="61" width="5" height="5" rx="2" ry="2"><title>2026-10-11: 2</title></rect>
+<rect class="cell-0" x="340" y="61" width="5" height="5" rx="2" ry="2"><title>2026-10-11: 0</title></rect>
 <rect class="cell-0" x="340" y="68" width="5" height="5" rx="2" ry="2"><title>2026-10-10: 0</title></rect>
-<rect class="cell-2" x="340" y="75" width="5" height="5" rx="2" ry="2"><title>2026-10-09: 4</title></rect>
+<rect class="cell-1" x="340" y="75" width="5" height="5" rx="2" ry="2"><title>2026-10-09: 1</title></rect>
 <rect class="cell-0" x="340" y="82" width="5" height="5" rx="2" ry="2"><title>2026-10-08: 0</title></rect>
-<rect class="cell-1" x="340" y="89" width="5" height="5" rx="2" ry="2"><title>2026-10-07: 1</title></rect>
-<rect class="cell-4" x="340" y="96" width="5" height="5" rx="2" ry="2"><title>2026-10-06: 28</title></rect>
+<rect class="cell-0" x="340" y="89" width="5" height="5" rx="2" ry="2"><title>2026-10-07: 0</title></rect>
+<rect class="cell-4" x="340" y="96" width="5" height="5" rx="2" ry="2"><title>2026-10-06: 15</title></rect>
 <rect class="cell-1" x="347" y="54" width="5" height="5" rx="2" ry="2"><title>2026-10-19: 1</title></rect>
 <rect class="cell-4" x="347" y="61" width="5" height="5" rx="2" ry="2"><title>2026-10-18: 26</title></rect>
 <rect class="cell-0" x="347" y="68" width="5" height="5" rx="2" ry="2"><title>2026-10-17: 0</title></rect>
@@ -417,35 +417,35 @@ svg {
 <rect class="cell-0" x="347" y="96" width="5" height="5" rx="2" ry="2"><title>2026-10-13: 0</title></rect>
 <rect class="cell-1" x="354" y="54" width="5" height="5" rx="2" ry="2"><title>2026-10-26: 2</title></rect>
 <rect class="cell-0" x="354" y="61" width="5" height="5" rx="2" ry="2"><title>2026-10-25: 0</title></rect>
-<rect class="cell-3" x="354" y="68" width="5" height="5" rx="2" ry="2"><title>2026-10-24: 7</title></rect>
+<rect class="cell-0" x="354" y="68" width="5" height="5" rx="2" ry="2"><title>2026-10-24: 0</title></rect>
 <rect class="cell-0" x="354" y="75" width="5" height="5" rx="2" ry="2"><title>2026-10-23: 0</title></rect>
-<rect class="cell-3" x="354" y="82" width="5" height="5" rx="2" ry="2"><title>2026-10-22: 10</title></rect>
-<rect class="cell-3" x="354" y="89" width="5" height="5" rx="2" ry="2"><title>2026-10-21: 6</title></rect>
-<rect class="cell-3" x="354" y="96" width="5" height="5" rx="2" ry="2"><title>2026-10-20: 7</title></rect>
+<rect class="cell-0" x="354" y="82" width="5" height="5" rx="2" ry="2"><title>2026-10-22: 0</title></rect>
+<rect class="cell-0" x="354" y="89" width="5" height="5" rx="2" ry="2"><title>2026-10-21: 0</title></rect>
+<rect class="cell-0" x="354" y="96" width="5" height="5" rx="2" ry="2"><title>2026-10-20: 0</title></rect>
 <rect class="cell-2" x="361" y="54" width="5" height="5" rx="2" ry="2"><title>2026-11-02: 5</title></rect>
 <rect class="cell-0" x="361" y="61" width="5" height="5" rx="2" ry="2"><title>2026-11-01: 0</title></rect>
 <rect class="cell-4" x="361" y="68" width="5" height="5" rx="2" ry="2"><title>2026-10-31: 15</title></rect>
-<rect class="cell-4" x="361" y="75" width="5" height="5" rx="2" ry="2"><title>2026-10-30: 35</title></rect>
+<rect class="cell-4" x="361" y="75" width="5" height="5" rx="2" ry="2"><title>2026-10-30: 34</title></rect>
 <rect class="cell-0" x="361" y="82" width="5" height="5" rx="2" ry="2"><title>2026-10-29: 0</title></rect>
-<rect class="cell-4" x="361" y="89" width="5" height="5" rx="2" ry="2"><title>2026-10-28: 13</title></rect>
-<rect class="cell-3" x="361" y="96" width="5" height="5" rx="2" ry="2"><title>2026-10-27: 10</title></rect>
-<rect class="cell-0" x="368" y="54" width="5" height="5" rx="2" ry="2"><title>2026-11-09: 0</title></rect>
+<rect class="cell-0" x="361" y="89" width="5" height="5" rx="2" ry="2"><title>2026-10-28: 0</title></rect>
+<rect class="cell-0" x="361" y="96" width="5" height="5" rx="2" ry="2"><title>2026-10-27: 0</title></rect>
+<rect class="cell-3" x="368" y="54" width="5" height="5" rx="2" ry="2"><title>2026-11-09: 8</title></rect>
 <rect class="cell-1" x="368" y="61" width="5" height="5" rx="2" ry="2"><title>2026-11-08: 1</title></rect>
-<rect class="cell-3" x="368" y="68" width="5" height="5" rx="2" ry="2"><title>2026-11-07: 10</title></rect>
+<rect class="cell-3" x="368" y="68" width="5" height="5" rx="2" ry="2"><title>2026-11-07: 8</title></rect>
 <rect class="cell-0" x="368" y="75" width="5" height="5" rx="2" ry="2"><title>2026-11-06: 0</title></rect>
 <rect class="cell-0" x="368" y="82" width="5" height="5" rx="2" ry="2"><title>2026-11-05: 0</title></rect>
 <rect class="cell-1" x="368" y="89" width="5" height="5" rx="2" ry="2"><title>2026-11-04: 1</title></rect>
 <rect class="cell-1" x="368" y="96" width="5" height="5" rx="2" ry="2"><title>2026-11-03: 1</title></rect>
 <rect class="cell-0" x="375" y="54" width="5" height="5" rx="2" ry="2"><title>2026-11-16: 0</title></rect>
-<rect class="cell-4" x="375" y="61" width="5" height="5" rx="2" ry="2"><title>2026-11-15: 32</title></rect>
+<rect class="cell-4" x="375" y="61" width="5" height="5" rx="2" ry="2"><title>2026-11-15: 34</title></rect>
 <rect class="cell-0" x="375" y="68" width="5" height="5" rx="2" ry="2"><title>2026-11-14: 0</title></rect>
 <rect class="cell-0" x="375" y="75" width="5" height="5" rx="2" ry="2"><title>2026-11-13: 0</title></rect>
-<rect class="cell-0" x="375" y="82" width="5" height="5" rx="2" ry="2"><title>2026-11-12: 0</title></rect>
-<rect class="cell-0" x="375" y="89" width="5" height="5" rx="2" ry="2"><title>2026-11-11: 0</title></rect>
-<rect class="cell-3" x="375" y="96" width="5" height="5" rx="2" ry="2"><title>2026-11-10: 8</title></rect>
+<rect class="cell-1" x="375" y="82" width="5" height="5" rx="2" ry="2"><title>2026-11-12: 2</title></rect>
+<rect class="cell-3" x="375" y="89" width="5" height="5" rx="2" ry="2"><title>2026-11-11: 8</title></rect>
+<rect class="cell-4" x="375" y="96" width="5" height="5" rx="2" ry="2"><title>2026-11-10: 26</title></rect>
 <rect class="cell-0" x="382" y="54" width="5" height="5" rx="2" ry="2"><title>2026-11-23: 0</title></rect>
 <rect class="cell-4" x="382" y="61" width="5" height="5" rx="2" ry="2"><title>2026-11-22: 12</title></rect>
-<rect class="cell-3" x="382" y="68" width="5" height="5" rx="2" ry="2"><title>2026-11-21: 6</title></rect>
+<rect class="cell-0" x="382" y="68" width="5" height="5" rx="2" ry="2"><title>2026-11-21: 0</title></rect>
 <rect class="cell-0" x="382" y="75" width="5" height="5" rx="2" ry="2"><title>2026-11-20: 0</title></rect>
 <rect class="cell-2" x="382" y="82" width="5" height="5" rx="2" ry="2"><title>2026-11-19: 4</title></rect>
 <rect class="cell-2" x="382" y="89" width="5" height="5" rx="2" ry="2"><title>2026-11-18: 4</title></rect>
@@ -457,27 +457,27 @@ svg {
 <rect class="cell-2" x="389" y="82" width="5" height="5" rx="2" ry="2"><title>2026-11-26: 3</title></rect>
 <rect class="cell-4" x="389" y="89" width="5" height="5" rx="2" ry="2"><title>2026-11-25: 17</title></rect>
 <rect class="cell-4" x="389" y="96" width="5" height="5" rx="2" ry="2"><title>2026-11-24: 26</title></rect>
-<rect class="cell-1" x="396" y="54" width="5" height="5" rx="2" ry="2"><title>2026-12-07: 1</title></rect>
+<rect class="cell-0" x="396" y="54" width="5" height="5" rx="2" ry="2"><title>2026-12-07: 0</title></rect>
 <rect class="cell-0" x="396" y="61" width="5" height="5" rx="2" ry="2"><title>2026-12-06: 0</title></rect>
-<rect class="cell-3" x="396" y="68" width="5" height="5" rx="2" ry="2"><title>2026-12-05: 9</title></rect>
-<rect class="cell-0" x="396" y="75" width="5" height="5" rx="2" ry="2"><title>2026-12-04: 0</title></rect>
+<rect class="cell-0" x="396" y="68" width="5" height="5" rx="2" ry="2"><title>2026-12-05: 0</title></rect>
+<rect class="cell-3" x="396" y="75" width="5" height="5" rx="2" ry="2"><title>2026-12-04: 10</title></rect>
 <rect class="cell-0" x="396" y="82" width="5" height="5" rx="2" ry="2"><title>2026-12-03: 0</title></rect>
 <rect class="cell-1" x="396" y="89" width="5" height="5" rx="2" ry="2"><title>2026-12-02: 1</title></rect>
 <rect class="cell-2" x="396" y="96" width="5" height="5" rx="2" ry="2"><title>2026-12-01: 3</title></rect>
-<rect class="cell-4" x="403" y="54" width="5" height="5" rx="2" ry="2"><title>2026-12-14: 88</title></rect>
-<rect class="cell-4" x="403" y="61" width="5" height="5" rx="2" ry="2"><title>2026-12-13: 65</title></rect>
-<rect class="cell-4" x="403" y="68" width="5" height="5" rx="2" ry="2"><title>2026-12-12: 11</title></rect>
-<rect class="cell-4" x="403" y="75" width="5" height="5" rx="2" ry="2"><title>2026-12-11: 16</title></rect>
-<rect class="cell-4" x="403" y="82" width="5" height="5" rx="2" ry="2"><title>2026-12-10: 11</title></rect>
-<rect class="cell-4" x="403" y="89" width="5" height="5" rx="2" ry="2"><title>2026-12-09: 50</title></rect>
-<rect class="cell-4" x="403" y="96" width="5" height="5" rx="2" ry="2"><title>2026-12-08: 11</title></rect>
-<rect class="cell-0" x="410" y="54" width="5" height="5" rx="2" ry="2"><title>2026-12-21: 0</title></rect>
-<rect class="cell-0" x="410" y="61" width="5" height="5" rx="2" ry="2"><title>2026-12-20: 0</title></rect>
-<rect class="cell-0" x="410" y="68" width="5" height="5" rx="2" ry="2"><title>2026-12-19: 0</title></rect>
-<rect class="cell-4" x="410" y="75" width="5" height="5" rx="2" ry="2"><title>2026-12-18: 37</title></rect>
-<rect class="cell-4" x="410" y="82" width="5" height="5" rx="2" ry="2"><title>2026-12-17: 52</title></rect>
+<rect class="cell-4" x="403" y="54" width="5" height="5" rx="2" ry="2"><title>2026-12-14: 46</title></rect>
+<rect class="cell-4" x="403" y="61" width="5" height="5" rx="2" ry="2"><title>2026-12-13: 57</title></rect>
+<rect class="cell-1" x="403" y="68" width="5" height="5" rx="2" ry="2"><title>2026-12-12: 2</title></rect>
+<rect class="cell-1" x="403" y="75" width="5" height="5" rx="2" ry="2"><title>2026-12-11: 1</title></rect>
+<rect class="cell-0" x="403" y="82" width="5" height="5" rx="2" ry="2"><title>2026-12-10: 0</title></rect>
+<rect class="cell-4" x="403" y="89" width="5" height="5" rx="2" ry="2"><title>2026-12-09: 41</title></rect>
+<rect class="cell-3" x="403" y="96" width="5" height="5" rx="2" ry="2"><title>2026-12-08: 10</title></rect>
+<rect class="cell-4" x="410" y="54" width="5" height="5" rx="2" ry="2"><title>2026-12-21: 17</title></rect>
+<rect class="cell-4" x="410" y="61" width="5" height="5" rx="2" ry="2"><title>2026-12-20: 134</title></rect>
+<rect class="cell-4" x="410" y="68" width="5" height="5" rx="2" ry="2"><title>2026-12-19: 30</title></rect>
+<rect class="cell-4" x="410" y="75" width="5" height="5" rx="2" ry="2"><title>2026-12-18: 55</title></rect>
+<rect class="cell-4" x="410" y="82" width="5" height="5" rx="2" ry="2"><title>2026-12-17: 27</title></rect>
 <rect class="cell-4" x="410" y="89" width="5" height="5" rx="2" ry="2"><title>2026-12-16: 12</title></rect>
-<rect class="cell-3" x="410" y="96" width="5" height="5" rx="2" ry="2"><title>2026-12-15: 10</title></rect>
+<rect class="cell-3" x="410" y="96" width="5" height="5" rx="2" ry="2"><title>2026-12-15: 8</title></rect>
 <text class="muted" x="38" y="63" text-anchor="end">Mon</text>
 <text class="muted" x="38" y="77" text-anchor="end">Wed</text>
 <text class="muted" x="38" y="91" text-anchor="end">Fri</text>
@@ -486,6 +486,6 @@ svg {
 <text class="label" x="20" y="145">GitLab (private)</text>
 <text class="value" x="140" y="145">178 commits (live)</text>
 <text class="label" x="20" y="167">Forgejo (private)</text>
-<text class="value" x="140" y="167">1,042 commits (snapshot 2026-12-18)</text>
-<text class="muted" x="20" y="195">1,343 contributions · 53 weeks · all sources</text>
+<text class="value" x="140" y="167">1,066 commits (snapshot 2026-12-21)</text>
+<text class="muted" x="20" y="195">1,367 contributions · 53 weeks · all sources</text>
 </svg>

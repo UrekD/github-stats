@@ -248,6 +248,18 @@ def urek_activity(since: dt.date, login: str) -> Dict[str, Any]:
         label = f"snapshot {generated}" if generated else "snapshot"
         return {"by_day": snapshot, "repos": 0, "status": "ok", "note": label}
 
+    return urek_activity_live(since, login)
+
+
+def urek_activity_live(since: dt.date, login: str) -> Dict[str, Any]:
+    """
+    Live per-day commit counts on git.urek.eu, filtered to the author.
+
+    --export-forgejo calls this directly: an export must always pull fresh
+    numbers, never re-wrap the stale snapshot on disk.
+    """
+    token = os.getenv("UREK_TOKEN")
+    base = os.getenv("UREK_URL", "https://git.urek.eu").rstrip("/")
     if not token:
         return {"by_day": {}, "repos": 0, "status": "no data"}
     me = _get(f"{base}/api/v1/user", token)
@@ -390,7 +402,7 @@ def export_forgejo(days: int) -> None:
     base = os.getenv("UREK_URL", "https://git.urek.eu").rstrip("/")
     me = _get(f"{base}/api/v1/user", token)
     login = (me or {}).get("login", "")
-    result = urek_activity(since, login)
+    result = urek_activity_live(since, login)
     if result["status"] != "ok":
         raise SystemExit(f"export failed: {result['status']}")
     gh_api.ensure_dir(os.path.dirname(FORGEJO_SNAPSHOT))

@@ -405,6 +405,10 @@ def export_forgejo(days: int) -> None:
     result = urek_activity_live(since, login)
     if result["status"] != "ok":
         raise SystemExit(f"export failed: {result['status']}")
+    # The API filters by committer date while we bucket by author date, so
+    # rebased commits can land outside the window; keep the file consistent
+    # with its own window_days.
+    by_day = {d: c for d, c in result["by_day"].items() if d >= since.isoformat()}
     gh_api.ensure_dir(os.path.dirname(FORGEJO_SNAPSHOT))
     with open(FORGEJO_SNAPSHOT, "w") as f:
         json.dump(
@@ -412,7 +416,7 @@ def export_forgejo(days: int) -> None:
                 "source": "git.urek.eu",
                 "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
                 "window_days": days,
-                "days": result["by_day"],
+                "days": by_day,
             },
             f,
             indent=1,
@@ -420,8 +424,8 @@ def export_forgejo(days: int) -> None:
         )
         f.write("\n")
     print(
-        f"{FORGEJO_SNAPSHOT} written: {sum(result['by_day'].values())} commits "
-        f"across {len(result['by_day'])} active days ({days}d window)"
+        f"{FORGEJO_SNAPSHOT} written: {sum(by_day.values())} commits "
+        f"across {len(by_day)} active days ({days}d window)"
     )
 
 

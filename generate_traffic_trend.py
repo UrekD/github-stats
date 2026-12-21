@@ -60,8 +60,8 @@ def render(history: Dict[str, Dict[str, int]], days: int = 30) -> str:
         return card(WIDTH, height, "Traffic trend", "\n".join(body))
 
     points = [(k, history[k].get("views", 0), history[k].get("clones", 0)) for k in keys]
-    # Left margin doubles as room for the y-axis labels ("100%" needs ~28px).
-    x0, x1 = 44, WIDTH - 30
+    # Margins double as room for the y-axis labels (peaks + "0", ~30px).
+    x0, x1 = 46, WIDTH - 46
     y0, y1 = 55, 55 + CHART_H
     step = (x1 - x0) / max(len(points) - 1, 1)
     # Dates at y1+18, legend at y1+38, scale note at y1+54 must all sit inside
@@ -95,14 +95,14 @@ def render(history: Dict[str, Dict[str, int]], days: int = 30) -> str:
 
     body = [
         f'<line class="grid-line" x1="{x0}" y1="{y1}" x2="{x1}" y2="{y1}" />',
-        # Relative y-axis: each series is normalised to its own peak, so both
-        # lines span the full height and 0/50/100% is exact for each of them.
         f'<line class="grid-line" x1="{x0}" y1="{y0}" x2="{x1}" y2="{y0}" />',
-        f'<line class="grid-line" x1="{x0}" y1="{y0 + CHART_H // 2}" '
-        f'x2="{x1}" y2="{y0 + CHART_H // 2}" />',
-        f'<text class="muted" x="{x0 - 6}" y="{y0 + 4}" text-anchor="end">100%</text>',
-        f'<text class="muted" x="{x0 - 6}" y="{y0 + CHART_H // 2 + 4}" '
-        f'text-anchor="end">50%</text>',
+        # Dual y-axis in real numbers: each series keeps its own scale, so the
+        # peak labels sit on their own coloured side and both lines touch the
+        # top gridline at their peak.
+        f'<text x="{x0 - 6}" y="{y0 + 4}" text-anchor="end" fill="#0366d6" '
+        f'font-size="11">{max(p[1] for p in points):,}</text>',
+        f'<text x="{x1 + 6}" y="{y0 + 4}" fill="#216e39" '
+        f'font-size="11">{max(p[2] for p in points):,}</text>',
         f'<text class="muted" x="{x0 - 6}" y="{y1 + 4}" text-anchor="end">0</text>',
         f'<polyline fill="none" stroke="#216e39" stroke-width="2" '
         f'points="{polyline(2)}" />',
@@ -110,8 +110,8 @@ def render(history: Dict[str, Dict[str, int]], days: int = 30) -> str:
         f'points="{polyline(1)}" />',
         *ticks,
         f'<text class="label" x="{x0}" y="{y1 + 38}">'
-        f'<tspan fill="#0366d6">&#9644;</tspan> views (peak {max(p[1] for p in points):,})&#160;&#160;'
-        f'<tspan fill="#216e39">&#9644;</tspan> clones (peak {max(p[2] for p in points):,})</text>',
+        f'<tspan fill="#0366d6">&#9644;</tspan> views&#160;&#160;'
+        f'<tspan fill="#216e39">&#9644;</tspan> clones</text>',
         '<text class="muted" x="' + str(x0) + '" y="' + str(y1 + 54) + '">'
         'each line scaled to its own peak</text>',
     ]

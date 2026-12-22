@@ -114,19 +114,21 @@ svg {
 <text class="title" x="20" y="30">Traffic trend</text>
 <line class="grid-line" x1="46" y1="145" x2="414" y2="145" />
 <line class="grid-line" x1="46" y1="55" x2="414" y2="55" />
-<text x="40" y="59" text-anchor="end" fill="#0366d6" font-size="11">235</text>
+<text x="40" y="59" text-anchor="end" fill="#0366d6" font-size="11">238</text>
 <text x="420" y="59" fill="#216e39" font-size="11">4,638</text>
 <text class="muted" x="40" y="149" text-anchor="end">0</text>
-<polyline fill="none" stroke="#216e39" stroke-width="2" points="46.0,55 168.7,55 291.3,59 414.0,70" />
-<polyline fill="none" stroke="#0366d6" stroke-width="2" points="46.0,100 168.7,100 291.3,72 414.0,55" />
+<polyline fill="none" stroke="#216e39" stroke-width="2" points="46.0,55 138.0,55 230.0,59 322.0,70 414.0,69" />
+<polyline fill="none" stroke="#0366d6" stroke-width="2" points="46.0,100 138.0,100 230.0,73 322.0,57 414.0,55" />
 <line class="grid-line" x1="46.0" y1="145" x2="46.0" y2="149" />
 <text class="muted" x="46.0" y="163" text-anchor="start">2026-12-18</text>
-<line class="grid-line" x1="168.7" y1="145" x2="168.7" y2="149" />
-<text class="muted" x="168.7" y="163" text-anchor="middle">2026-12-19</text>
-<line class="grid-line" x1="291.3" y1="145" x2="291.3" y2="149" />
-<text class="muted" x="291.3" y="163" text-anchor="middle">2026-12-20</text>
+<line class="grid-line" x1="138.0" y1="145" x2="138.0" y2="149" />
+<text class="muted" x="138.0" y="163" text-anchor="middle">2026-12-19</text>
+<line class="grid-line" x1="230.0" y1="145" x2="230.0" y2="149" />
+<text class="muted" x="230.0" y="163" text-anchor="middle">2026-12-20</text>
+<line class="grid-line" x1="322.0" y1="145" x2="322.0" y2="149" />
+<text class="muted" x="322.0" y="163" text-anchor="middle">2026-12-21</text>
 <line class="grid-line" x1="414.0" y1="145" x2="414.0" y2="149" />
-<text class="muted" x="414.0" y="163" text-anchor="end">2026-12-21</text>
+<text class="muted" x="414.0" y="163" text-anchor="end">2026-12-22</text>
 <text class="label" x="46" y="183"><tspan fill="#0366d6">&#9644;</tspan> views&#160;&#160;<tspan fill="#216e39">&#9644;</tspan> clones</text>
 <text class="muted" x="46" y="199">each line scaled to its own peak</text>
 </svg>

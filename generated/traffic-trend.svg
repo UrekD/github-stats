@@ -117,18 +117,18 @@ svg {
 <text x="40" y="59" text-anchor="end" fill="#0366d6" font-size="11">265</text>
 <text x="420" y="59" fill="#216e39" font-size="11">4,638</text>
 <text class="muted" x="40" y="149" text-anchor="end">0</text>
-<polyline fill="none" stroke="#216e39" stroke-width="2" points="46.0,55 82.8,55 119.6,59 156.4,70 193.2,69 230.0,70 266.8,70 303.6,70 340.4,76 377.2,82 414.0,81" />
-<polyline fill="none" stroke="#0366d6" stroke-width="2" points="46.0,105 82.8,105 119.6,81 156.4,66 193.2,65 230.0,64 266.8,61 303.6,62 340.4,55 377.2,58 414.0,63" />
+<polyline fill="none" stroke="#216e39" stroke-width="2" points="46.0,55 79.5,55 112.9,59 146.4,70 179.8,69 213.3,70 246.7,70 280.2,70 313.6,76 347.1,82 380.5,81 414.0,77" />
+<polyline fill="none" stroke="#0366d6" stroke-width="2" points="46.0,105 79.5,105 112.9,81 146.4,66 179.8,65 213.3,64 246.7,61 280.2,62 313.6,55 347.1,58 380.5,63 414.0,62" />
 <line class="grid-line" x1="46.0" y1="145" x2="46.0" y2="149" />
 <text class="muted" x="46.0" y="163" text-anchor="start">2026-12-18</text>
-<line class="grid-line" x1="119.6" y1="145" x2="119.6" y2="149" />
-<text class="muted" x="119.6" y="163" text-anchor="middle">2026-12-20</text>
-<line class="grid-line" x1="230.0" y1="145" x2="230.0" y2="149" />
-<text class="muted" x="230.0" y="163" text-anchor="middle">2026-12-23</text>
-<line class="grid-line" x1="340.4" y1="145" x2="340.4" y2="149" />
-<text class="muted" x="340.4" y="163" text-anchor="middle">2026-12-26</text>
+<line class="grid-line" x1="146.4" y1="145" x2="146.4" y2="149" />
+<text class="muted" x="146.4" y="163" text-anchor="middle">2026-12-21</text>
+<line class="grid-line" x1="246.7" y1="145" x2="246.7" y2="149" />
+<text class="muted" x="246.7" y="163" text-anchor="middle">2026-12-24</text>
+<line class="grid-line" x1="313.6" y1="145" x2="313.6" y2="149" />
+<text class="muted" x="313.6" y="163" text-anchor="middle">2026-12-26</text>
 <line class="grid-line" x1="414.0" y1="145" x2="414.0" y2="149" />
-<text class="muted" x="414.0" y="163" text-anchor="end">2026-12-28</text>
+<text class="muted" x="414.0" y="163" text-anchor="end">2026-12-29</text>
 <text class="label" x="46" y="183"><tspan fill="#0366d6">&#9644;</tspan> views&#160;&#160;<tspan fill="#216e39">&#9644;</tspan> clones</text>
 <text class="muted" x="46" y="199">each line scaled to its own peak</text>
 </svg>

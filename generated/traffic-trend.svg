@@ -117,18 +117,18 @@ svg {
 <text x="40" y="59" text-anchor="end" fill="#0366d6" font-size="11">269</text>
 <text x="420" y="59" fill="#216e39" font-size="11">4,638</text>
 <text class="muted" x="40" y="149" text-anchor="end">0</text>
-<polyline fill="none" stroke="#216e39" stroke-width="2" points="46.0,55 74.3,55 102.6,59 130.9,70 159.2,69 187.5,70 215.8,70 244.2,70 272.5,76 300.8,82 329.1,81 357.4,77 385.7,72 414.0,88" />
-<polyline fill="none" stroke="#0366d6" stroke-width="2" points="46.0,105 74.3,105 102.6,82 130.9,67 159.2,66 187.5,66 215.8,62 244.2,63 272.5,57 300.8,59 329.1,64 357.4,64 385.7,67 414.0,55" />
+<polyline fill="none" stroke="#216e39" stroke-width="2" points="46.0,55 72.3,55 98.6,59 124.9,70 151.1,69 177.4,70 203.7,70 230.0,70 256.3,76 282.6,82 308.9,81 335.1,77 361.4,72 387.7,88 414.0,87" />
+<polyline fill="none" stroke="#0366d6" stroke-width="2" points="46.0,105 72.3,105 98.6,82 124.9,67 151.1,66 177.4,66 203.7,62 230.0,63 256.3,57 282.6,59 308.9,64 335.1,64 361.4,67 387.7,55 414.0,57" />
 <line class="grid-line" x1="46.0" y1="145" x2="46.0" y2="149" />
 <text class="muted" x="46.0" y="163" text-anchor="start">2026-12-18</text>
-<line class="grid-line" x1="130.9" y1="145" x2="130.9" y2="149" />
-<text class="muted" x="130.9" y="163" text-anchor="middle">2026-12-21</text>
-<line class="grid-line" x1="215.8" y1="145" x2="215.8" y2="149" />
-<text class="muted" x="215.8" y="163" text-anchor="middle">2026-12-24</text>
-<line class="grid-line" x1="329.1" y1="145" x2="329.1" y2="149" />
-<text class="muted" x="329.1" y="163" text-anchor="middle">2026-12-28</text>
+<line class="grid-line" x1="151.1" y1="145" x2="151.1" y2="149" />
+<text class="muted" x="151.1" y="163" text-anchor="middle">2026-12-22</text>
+<line class="grid-line" x1="230.0" y1="145" x2="230.0" y2="149" />
+<text class="muted" x="230.0" y="163" text-anchor="middle">2026-12-25</text>
+<line class="grid-line" x1="308.9" y1="145" x2="308.9" y2="149" />
+<text class="muted" x="308.9" y="163" text-anchor="middle">2026-12-28</text>
 <line class="grid-line" x1="414.0" y1="145" x2="414.0" y2="149" />
-<text class="muted" x="414.0" y="163" text-anchor="end">2026-12-31</text>
+<text class="muted" x="414.0" y="163" text-anchor="end">2027-01-01</text>
 <text class="label" x="46" y="183"><tspan fill="#0366d6">&#9644;</tspan> views&#160;&#160;<tspan fill="#216e39">&#9644;</tspan> clones</text>
 <text class="muted" x="46" y="199">each line scaled to its own peak</text>
 </svg>
